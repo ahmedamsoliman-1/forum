@@ -51,7 +51,13 @@ echo "  FORUM_STORE_PASSWORD          = the password you entered"
 echo "  FORUM_KEY_PASSWORD            = the same password"
 echo
 echo "----------------------------- base64 blob -----------------------------"
-if base64 -w 0 "$OUT" 2>/dev/null; then echo; else base64 "$OUT"; fi
+# GNU base64 takes -w 0; macOS/BSD base64 takes -i <file>.
+if echo | base64 -w 0 >/dev/null 2>&1; then
+  base64 -w 0 "$OUT"
+else
+  base64 -i "$OUT"
+fi
+echo
 echo "----------------------------------------------------------------------"
 echo
 echo "Back up $OUT and the password somewhere safe (password manager)."
