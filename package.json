@@ -1,0 +1,46 @@
+{
+  "name": "forum-one",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Forum One — the front door to everything at aamsdn.space: discover products, ask, get answers.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "seed": "tsx scripts/seed.ts",
+    "seed:reset": "tsx scripts/seed.ts --reset"
+  },
+  "engines": {
+    "node": ">=24.0"
+  },
+  "dependencies": {
+    "@google-cloud/storage": "^9.1.0",
+    "@upstash/redis": "^1.41.1",
+    "clsx": "^2.1.1",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
+    "geist": "^1.10.0",
+    "jose": "^5.10.0",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "nanoid": "^5.1.5",
+    "next": "^15.5.31",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3"
+  }
+}
