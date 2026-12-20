@@ -6,7 +6,7 @@ import {
   readJson,
 } from "@/lib/api";
 import { getSessionUserFromRequest } from "@/lib/auth";
-import { createThread, listThreads, roleFor, upsertUser } from "@/lib/repo";
+import { createThread, listThreads, roleFor, upsertUser, voteState } from "@/lib/repo";
 import { parseOrThrow, threadSchema } from "@/lib/validation";
 import type { SortKey, ThreadStatus } from "@/lib/types";
 
@@ -18,9 +18,10 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const sortParam = url.searchParams.get("sort") ?? "activity";
   const statusParam = url.searchParams.get("status");
+  const session = await getSessionUserFromRequest(request);
 
   try {
-    const threads = await listThreads({
+    let threads = await listThreads({
       scope: url.searchParams.get("scope"),
       q: url.searchParams.get("q"),
       tag: url.searchParams.get("tag"),
@@ -31,6 +32,16 @@ export async function GET(request: Request) {
       sort: (SORTS.includes(sortParam as SortKey) ? sortParam : "activity") as SortKey,
       limit: Number(url.searchParams.get("limit") ?? 40),
     });
+
+    if (session) {
+      const email = session.email.toLowerCase();
+      threads = await Promise.all(
+        threads.map(async (thread) => ({
+          ...thread,
+          viewerVote: await voteState("thread", thread.id, email),
+        })),
+      );
+    }
     return json({ questions: threads });
   } catch (error) {
     return failFromError(error);

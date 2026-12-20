@@ -7,7 +7,14 @@ import {
   requireModerator,
   requireUser,
 } from "@/lib/api";
-import { getThreadDetail, updateThreadModeration, recordThreadView } from "@/lib/repo";
+import { getSessionUserFromRequest } from "@/lib/auth";
+import {
+  getThreadDetail,
+  getUserById,
+  updateThreadModeration,
+  recordThreadView,
+  voteState,
+} from "@/lib/repo";
 import { parseOrThrow, threadPatchSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -25,7 +32,36 @@ export async function GET(request: Request, { params }: Params) {
       await recordThreadView(id).catch(() => undefined);
     }
 
-    return json(detail);
+    const session = await getSessionUserFromRequest(request);
+    if (session) {
+      const email = session.email.toLowerCase();
+      const author = detail.question.authorId
+        ? await getUserById(detail.question.authorId)
+        : null;
+      const viewerIsAsker =
+        author != null && author.email.toLowerCase() === email;
+      const [questionVote, replyVotes] = await Promise.all([
+        voteState("thread", detail.question.id, email),
+        Promise.all(
+          detail.replies.map(async (reply) => ({
+            id: reply.id,
+            vote: await voteState("reply", reply.id, email),
+          })),
+        ),
+      ]);
+      const byReply = new Map(replyVotes.map((entry) => [entry.id, entry.vote]));
+      return json({
+        ...detail,
+        viewerIsAsker,
+        question: { ...detail.question, viewerVote: questionVote },
+        replies: detail.replies.map((reply) => ({
+          ...reply,
+          viewerVote: byReply.get(reply.id) ?? 0,
+        })),
+      });
+    }
+
+    return json({ ...detail, viewerIsAsker: false });
   } catch (error) {
     return failFromError(error);
   }

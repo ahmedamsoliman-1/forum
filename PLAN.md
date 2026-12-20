@@ -25,24 +25,32 @@ Last updated: 2026-12-20 (v1 shell complete, pre-deploy)
       distinct from Raff
 - [x] Seeder (`pnpm seed` / `pnpm seed:reset`), typecheck + production build
       pass, seeded dev data verified through the API
+- [x] Android companion (`android/`): Kotlin + Compose, full parity incl.
+      owner console, Firebase + instance-password sign-in, guest ask/answer,
+      votes, accepts, moderation, product editor with image upload — verified
+      end to end on an emulator against the live dev API
+- [x] Release pipeline like Raff/Wadah: `mobile-android.yml` builds a signed
+      APK, publishes to Raff via `scripts/publish-mobile.mjs`
+      (product slug `forum-one`); `mobile-checks.yml` gates PRs
 
 ## Next up
 
-1. **Review pass on seeded content** — taglines/descriptions for `dev`, `rgp`,
+1. **First mobile release** — create the `mobile-release` environment with
+   `RAFF_PUBLISH_TOKEN` + the four keystore secrets, then tag `mobile-v0.1.0`. — taglines/descriptions for `dev`, `rgp`,
    `jira` (and `orbit`) are best-guess placeholders; fix in `/console`.
-2. **Logos & covers** — upload real art per product via the console (GCS or
-   local fallback until creds are set).
-3. **Deploy** — Vercel project → `forum.aamsdn.space`, prod env vars
+2. **Deploy** — Vercel project → `forum.aamsdn.space`, prod env vars
    (Upstash, Firebase SA, GCS creds, `AUTH_SECRET`, `OWNER_EMAILS`), run seed
    against prod, add DNS record.
-4. **First users** — enable real Firebase auth providers in the Firebase
-   console; add maintainer emails per product.
+3. **First users** — enable real Firebase auth providers in the Firebase
+   console; add maintainer emails per product. Drop `google-services.json`
+   into `android/app/` for mobile sign-in.
+4. **Logos & covers** — upload real art per product via the console.
 
 ## Later / open ideas
 
-- **Native companions** (Android + iOS) — full parity incl. administration,
-  built on `/api/v1` + Bearer sessions; **must look/behave differently from
-  Raff’s mobile app**. The API surface is already shaped for this.
+- **iOS companion** — the Android app defines the pattern; `/api/v1` and
+  `/api/auth/mobile` are ready for it. (Android is done; it shares nothing
+  visually with Raff Mobile: Kotlin + Compose vs Expo, Ion-field vs ember.)
 - Reply editing/deletion windows for authors; rich link previews in markdown.
 - Search beyond title/body prefix match (tags, product names).
 - Rate limiting for guest posts (Upstash-based) before public launch.

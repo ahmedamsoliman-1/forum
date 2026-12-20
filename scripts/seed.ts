@@ -17,8 +17,10 @@ const loadEnv = (path: string) => {
     // file missing — fine
   }
 };
-loadEnv(".env");
+// Local overrides win: Node's loadEnvFile never overwrites existing values,
+// so .env.local must be loaded first.
 loadEnv(".env.local");
+loadEnv(".env");
 
 /**
  * Seed the catalog with the real products and a few starter questions.

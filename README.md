@@ -126,6 +126,14 @@ All routes accept the web session cookie **or** `Authorization: Bearer <jwt>`
 Health: `GET /api/health`. Mobile deep links: `/.well-known/assetlinks.json`
 and `/apple-app-site-association` (via `/api/well-known/*`).
 
+## Android companion
+
+`android/` holds the native Kotlin + Compose app (`space.aamsdn.forum`) with
+full parity including the owner console. It shares `/api/v1` with the web UI
+(Bearer session from `/api/auth/mobile`) and is released to **Raff** by
+GitHub Actions — tag `mobile-v*` or run the *Forum One Mobile APK* workflow.
+See [android/README.md](android/README.md).
+
 ## Deployment (planned)
 
 Vercel → `forum.aamsdn.space`:
