@@ -19,3 +19,5 @@ storage/
 
 # agent workspace
 .omni/local/
+
+temp/
