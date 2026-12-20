@@ -15,17 +15,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,12 +55,15 @@ import space.aamsdn.forum.data.remote.dto.Product
 import space.aamsdn.forum.data.remote.dto.ProductPatch
 import space.aamsdn.forum.ui.components.Eyebrow
 import space.aamsdn.forum.ui.components.ErrorState
+import space.aamsdn.forum.ui.components.GradientButton
+import space.aamsdn.forum.ui.components.IonIconDisc
+import space.aamsdn.forum.ui.components.IonTextField
 import space.aamsdn.forum.ui.components.LoadingState
-import space.aamsdn.forum.ui.components.StatusChip
+import space.aamsdn.forum.ui.components.SelectChip
 import space.aamsdn.forum.ui.components.categoryLabel
-import space.aamsdn.forum.ui.theme.ForumLine
-import space.aamsdn.forum.ui.theme.ForumMuted
 import space.aamsdn.forum.ui.state.UiState
+import space.aamsdn.forum.ui.theme.ForumMuted
+import space.aamsdn.forum.ui.theme.IonAccent2
 import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
@@ -310,13 +312,13 @@ private fun Editor(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = slug, onValueChange = { slug = it }, label = { Text("Slug") }, singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = tagline, onValueChange = { tagline = it }, label = { Text("Tagline") }, singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description (markdown)") }, minLines = 4, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
+            IonTextField(value = name, onValueChange = { name = it }, label = "Name", singleLine = true, modifier = Modifier.fillMaxWidth())
+            IonTextField(value = slug, onValueChange = { slug = it }, label = "Slug", singleLine = true, modifier = Modifier.fillMaxWidth())
+            IonTextField(value = tagline, onValueChange = { tagline = it }, label = "Tagline", singleLine = true, modifier = Modifier.fillMaxWidth())
+            IonTextField(value = description, onValueChange = { description = it }, label = "Description (markdown)", minLines = 4, modifier = Modifier.fillMaxWidth())
 
             Text("Category", style = MaterialTheme.typography.titleSmall)
             Row(
@@ -326,23 +328,23 @@ private fun Editor(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Categories.forEach { key ->
-                    FilterChip(categoryLabel(key), category == key) { category = key }
+                    SelectChip(categoryLabel(key), category == key) { category = key }
                 }
             }
 
             Text("Status", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Statuses.forEach { key ->
-                    FilterChip(key, status == key) { status = key }
+                    SelectChip(key, status == key) { status = key }
                 }
             }
 
-            OutlinedTextField(value = tags, onValueChange = { tags = it }, label = { Text("Tags (comma separated)") }, singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = url, onValueChange = { url = it }, label = { Text("App URL") }, singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = docs, onValueChange = { docs = it }, label = { Text("Docs URL") }, singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = repo, onValueChange = { repo = it }, label = { Text("Repo URL") }, singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = raffSlug, onValueChange = { raffSlug = it }, label = { Text("Raff slug (downloads)") }, singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = maintainers, onValueChange = { maintainers = it }, label = { Text("Maintainers (emails)") }, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth())
+            IonTextField(value = tags, onValueChange = { tags = it }, label = "Tags (comma separated)", singleLine = true, modifier = Modifier.fillMaxWidth())
+            IonTextField(value = url, onValueChange = { url = it }, label = "App URL", singleLine = true, modifier = Modifier.fillMaxWidth())
+            IonTextField(value = docs, onValueChange = { docs = it }, label = "Docs URL", singleLine = true, modifier = Modifier.fillMaxWidth())
+            IonTextField(value = repo, onValueChange = { repo = it }, label = "Repo URL", singleLine = true, modifier = Modifier.fillMaxWidth())
+            IonTextField(value = raffSlug, onValueChange = { raffSlug = it }, label = "Raff slug (downloads)", singleLine = true, modifier = Modifier.fillMaxWidth())
+            IonTextField(value = maintainers, onValueChange = { maintainers = it }, label = "Maintainers (emails)", modifier = Modifier.fillMaxWidth())
 
             ImageField("Logo", logo, busy) { logoPicker.launch("image/*") }
             ImageField("Cover", cover, busy) { coverPicker.launch("image/*") }
@@ -351,27 +353,25 @@ private fun Editor(
                 Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
 
-            FilterChip(
-                if (busy) "Saving…" else if (isNew) "Create product" else "Save changes",
-                active = true,
-                onClick = {
-                    if (name.isNotBlank() && !busy) {
-                        viewModel.save(
-                            EditorForm(
-                                name = name, slug = slug, tagline = tagline, description = description,
-                                category = category, status = status, tags = tags, url = url, docs = docs,
-                                repo = repo, raffSlug = raffSlug, maintainers = maintainers,
-                                logo = logo, cover = cover,
-                            ),
-                        ) { savedSlug ->
-                            if (savedSlug != null) {
-                                navController.popBackStack()
-                            }
+            GradientButton(
+                text = if (busy) "Saving…" else if (isNew) "Create product" else "Save changes",
+                busy = busy,
+            ) {
+                if (name.isNotBlank() && !busy) {
+                    viewModel.save(
+                        EditorForm(
+                            name = name, slug = slug, tagline = tagline, description = description,
+                            category = category, status = status, tags = tags, url = url, docs = docs,
+                            repo = repo, raffSlug = raffSlug, maintainers = maintainers,
+                            logo = logo, cover = cover,
+                        ),
+                    ) { savedSlug ->
+                        if (savedSlug != null) {
+                            navController.popBackStack()
                         }
                     }
-                },
-                modifier = Modifier.align(Alignment.End),
-            )
+                }
+            }
 
             Box(Modifier.height(30.dp))
         }
@@ -380,44 +380,40 @@ private fun Editor(
 
 @Composable
 private fun ImageField(label: String, value: String, busy: Boolean, onPick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Text(
                 if (busy) "Uploading…" else if (value.isBlank()) "Choose image" else "Replace",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.secondary,
+                color = IonAccent2,
                 modifier = Modifier
                     .clip(RoundedCornerShape(999.dp))
                     .clickable(enabled = !busy, onClick = onPick)
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             )
         }
-        if (value.isNotBlank()) {
-            Text(
-                value,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .padding(top = 4.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-            )
-        }
-        Box(
+        Column(
             Modifier
                 .fillMaxWidth()
-                .height(52.dp)
-                .padding(top = 6.dp)
+                .padding(top = 8.dp)
                 .clip(shape)
-                .background(ForumLine.copy(alpha = 0.4f), shape)
-                .clickable(enabled = !busy, onClick = onPick),
-            contentAlignment = Alignment.Center,
+                .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.04f), shape)
+                .clickable(enabled = !busy, onClick = onPick)
+                .padding(vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            IonIconDisc(
+                icon = Icons.Outlined.AddPhotoAlternate,
+                tint = IonAccent2,
+                discSize = 34,
+            )
             Text(
                 if (value.isBlank()) "Tap to pick a $label image" else "$label set — tap to replace",
                 style = MaterialTheme.typography.bodySmall,
                 color = ForumMuted,
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
     }

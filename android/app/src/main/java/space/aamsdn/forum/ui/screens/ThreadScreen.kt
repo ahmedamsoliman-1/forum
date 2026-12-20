@@ -1,5 +1,6 @@
 package space.aamsdn.forum.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +23,6 @@ import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -58,6 +59,8 @@ import space.aamsdn.forum.ui.AppViewModel
 import space.aamsdn.forum.ui.components.Eyebrow
 import space.aamsdn.forum.ui.components.ErrorState
 import space.aamsdn.forum.ui.components.ForumCard
+import space.aamsdn.forum.ui.components.GradientButton
+import space.aamsdn.forum.ui.components.IonTextField
 import space.aamsdn.forum.ui.components.LoadingState
 import space.aamsdn.forum.ui.components.RoleBadge
 import space.aamsdn.forum.ui.components.StatusChip
@@ -209,7 +212,7 @@ fun ThreadScreen(
                 val data = s.value
                 val question = data.question
                 LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                    contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f),
                 ) {
@@ -217,7 +220,7 @@ fun ThreadScreen(
                         Column {
                             Text(question.title, style = MaterialTheme.typography.headlineSmall)
                             Row(
-                                Modifier.padding(top = 8.dp),
+                                Modifier.padding(top = 9.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
@@ -246,8 +249,8 @@ fun ThreadScreen(
                             }
                             if (data.canModerate) {
                                 Row(
-                                    Modifier.padding(top = 12.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    Modifier.padding(top = 14.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     MiniAction(
                                         icon = Icons.Outlined.PushPin,
@@ -271,7 +274,7 @@ fun ThreadScreen(
                     item {
                         Text(
                             "${question.replyCount} answers",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.padding(top = 6.dp),
                         )
                     }
@@ -296,7 +299,7 @@ fun ThreadScreen(
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
                     ) {
                         if (message != null) {
                             Text(
@@ -307,40 +310,32 @@ fun ThreadScreen(
                             )
                         }
                         if (!appViewModel.signedIn) {
-                            OutlinedTextField(
+                            IonTextField(
                                 value = guestName,
                                 onValueChange = { guestName = it },
-                                placeholder = { Text("Your name (posting as a guest)") },
+                                placeholder = "Your name (posting as a guest)",
                                 singleLine = true,
-                                shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(bottom = 8.dp),
                             )
                         }
-                        OutlinedTextField(
+                        IonTextField(
                             value = replyText,
                             onValueChange = { replyText = it },
-                            placeholder = { Text("Add your answer…") },
+                            placeholder = "Add your answer…",
                             minLines = 2,
-                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp),
-                            horizontalArrangement = Arrangement.End,
+                        GradientButton(
+                            text = if (busy) "Posting…" else "Post answer",
+                            busy = busy,
+                            modifier = Modifier.padding(top = 10.dp),
                         ) {
-                            FilterChip(
-                                if (busy) "Posting…" else "Post answer",
-                                active = true,
-                            ) {
-                                val nameOk = appViewModel.signedIn || guestName.isNotBlank()
-                                if (replyText.isNotBlank() && nameOk && !busy) {
-                                    viewModel.reply(replyText.trim(), guestName) { ok ->
-                                        if (ok) replyText = ""
-                                    }
+                            val nameOk = appViewModel.signedIn || guestName.isNotBlank()
+                            if (replyText.isNotBlank() && nameOk && !busy) {
+                                viewModel.reply(replyText.trim(), guestName) { ok ->
+                                    if (ok) replyText = ""
                                 }
                             }
                         }
@@ -367,7 +362,7 @@ private fun ReplyCard(
     onVote: (Int) -> Unit,
     onAccept: () -> Unit,
 ) {
-    ForumCard {
+    ForumCard(glow = accepted) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             VoteControl(
                 votes = reply.votes,
@@ -387,7 +382,12 @@ private fun ReplyCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
-                            Icon(Icons.Filled.Check, contentDescription = null, tint = IonSuccess, modifier = Modifier.size(13.dp))
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = IonSuccess,
+                                modifier = Modifier.size(13.dp),
+                            )
                             Text("accepted", style = MaterialTheme.typography.labelSmall, color = IonSuccess)
                         }
                     }
@@ -403,7 +403,7 @@ private fun ReplyCard(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier
-                            .padding(top = 8.dp)
+                            .padding(top = 10.dp)
                             .clip(RoundedCornerShape(999.dp))
                             .clickable(onClick = onAccept)
                             .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -421,8 +421,9 @@ private fun MiniAction(icon: ImageVector, label: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         modifier = Modifier
             .clip(RoundedCornerShape(999.dp))
+            .background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(999.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
         Icon(icon, contentDescription = label, tint = ForumMuted, modifier = Modifier.size(13.dp))
         Text(label, style = MaterialTheme.typography.labelMedium, color = ForumMuted)

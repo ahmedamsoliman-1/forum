@@ -1,23 +1,23 @@
 package space.aamsdn.forum.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,6 +45,9 @@ import space.aamsdn.forum.data.remote.dto.Product
 import space.aamsdn.forum.ui.AppViewModel
 import space.aamsdn.forum.ui.components.Eyebrow
 import space.aamsdn.forum.ui.components.ForumCard
+import space.aamsdn.forum.ui.components.GradientButton
+import space.aamsdn.forum.ui.components.IonTextField
+import space.aamsdn.forum.ui.components.SelectChip
 import space.aamsdn.forum.ui.navigation.Routes
 import space.aamsdn.forum.ui.theme.ForumMuted
 import javax.inject.Inject
@@ -144,10 +147,14 @@ fun AskScreen(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Ask a question", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 6.dp))
+            Text(
+                "Ask a question",
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(top = 6.dp),
+            )
             Text(
                 "No account needed — just add your name. Signed-in questions can accept answers and collect votes.",
                 style = MaterialTheme.typography.bodySmall,
@@ -155,34 +162,31 @@ fun AskScreen(
             )
 
             if (!appViewModel.signedIn) {
-                OutlinedTextField(
+                IonTextField(
                     value = guestName,
                     onValueChange = { guestName = it },
-                    label = { Text("Your name") },
-                    placeholder = { Text("How should we call you?") },
+                    label = "Your name",
+                    placeholder = "How should we call you?",
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
-            OutlinedTextField(
+            IonTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Title") },
-                placeholder = { Text("One clear line — what do you want to know?") },
+                label = "Title",
+                placeholder = "One clear line — what do you want to know?",
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            OutlinedTextField(
+            IonTextField(
                 value = body,
                 onValueChange = { body = it },
-                label = { Text("Details") },
-                placeholder = { Text("What have you tried? What happened?") },
+                label = "Details",
+                placeholder = "What have you tried? What happened?",
                 minLines = 5,
-                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -193,9 +197,9 @@ fun AskScreen(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilterChip("General", scope == "general") { scope = "general" }
+                SelectChip("General", scope == "general") { scope = "general" }
                 products.forEach { product ->
-                    FilterChip(product.name, scope == product.slug) { scope = product.slug }
+                    SelectChip(product.name, scope == product.slug) { scope = product.slug }
                 }
             }
 
@@ -207,21 +211,19 @@ fun AskScreen(
                 )
             }
 
-            FilterChip(
-                if (busy) "Posting…" else "Post question",
-                active = true,
-                onClick = {
-                    val nameOk = appViewModel.signedIn || guestName.isNotBlank()
-                    if (title.isNotBlank() && body.isNotBlank() && nameOk && !busy) {
-                        viewModel.ask(title.trim(), body.trim(), scope, guestName) { threadId ->
-                            navController.navigate(Routes.thread(threadId)) {
-                                popUpTo(Routes.HOME)
-                            }
+            GradientButton(
+                text = if (busy) "Posting…" else "Post question",
+                busy = busy,
+            ) {
+                val nameOk = appViewModel.signedIn || guestName.isNotBlank()
+                if (title.isNotBlank() && body.isNotBlank() && nameOk && !busy) {
+                    viewModel.ask(title.trim(), body.trim(), scope, guestName) { threadId ->
+                        navController.navigate(Routes.thread(threadId)) {
+                            popUpTo(Routes.HOME)
                         }
                     }
-                },
-                modifier = Modifier.align(Alignment.End),
-            )
+                }
+            }
 
             ForumCard {
                 Text("Good questions get answers", style = MaterialTheme.typography.titleSmall)
@@ -232,6 +234,8 @@ fun AskScreen(
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
+
+            Box(Modifier.height(20.dp))
         }
     }
 }

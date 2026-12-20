@@ -1,5 +1,7 @@
 package space.aamsdn.forum.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,9 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Troubleshoot
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -39,6 +45,7 @@ import space.aamsdn.forum.data.remote.dto.Question
 import space.aamsdn.forum.ui.AppViewModel
 import space.aamsdn.forum.ui.components.Eyebrow
 import space.aamsdn.forum.ui.components.ErrorState
+import space.aamsdn.forum.ui.components.ForumCard
 import space.aamsdn.forum.ui.components.LoadingState
 import space.aamsdn.forum.ui.components.ProductRow
 import space.aamsdn.forum.ui.components.QuestionRow
@@ -103,7 +110,7 @@ fun ConsoleScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 170.dp),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 190.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -126,25 +133,42 @@ fun ConsoleScreen(
             is UiState.Failed -> item { ErrorState(s.message) { viewModel.load() } }
             is UiState.Ready -> {
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ConsoleStat("products", s.value.products.size.toString(), Modifier.weight(1f))
-                        ConsoleStat("open questions", s.value.openCount.toString(), Modifier.weight(1f))
-                        ConsoleStat("unanswered", s.value.unanswered.size.toString(), Modifier.weight(1f))
+                    ForumCard(glow = true) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            ConsoleStat("products", s.value.products.size.toString(), Modifier.weight(1f))
+                            ConsoleStat("open questions", s.value.openCount.toString(), Modifier.weight(1f))
+                            ConsoleStat("unanswered", s.value.unanswered.size.toString(), Modifier.weight(1f))
+                        }
                     }
                 }
                 item {
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        Modifier.fillMaxWidth().padding(top = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        FilterChip("Triage questions", false) { navController.navigate(Routes.CONSOLE_QUESTIONS) }
-                        FilterChip("New product", false) { navController.navigate(Routes.CONSOLE_PRODUCT_NEW) }
+                        ActionTile(
+                            icon = Icons.Outlined.Troubleshoot,
+                            label = "Triage questions",
+                            modifier = Modifier.weight(1f),
+                            onClick = { navController.navigate(Routes.CONSOLE_QUESTIONS) },
+                        )
+                        ActionTile(
+                            icon = Icons.Outlined.Add,
+                            label = "New product",
+                            modifier = Modifier.weight(1f),
+                            onClick = { navController.navigate(Routes.CONSOLE_PRODUCT_NEW) },
+                        )
                     }
                 }
                 item {
                     Text(
                         "Products",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
@@ -155,7 +179,7 @@ fun ConsoleScreen(
                     item {
                         Text(
                             "Needs an answer",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
@@ -170,8 +194,36 @@ fun ConsoleScreen(
 
 @Composable
 private fun ConsoleStat(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier.padding(2.dp)) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.05f))
+            .padding(12.dp),
+    ) {
         Eyebrow(label)
-        Text(value, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 4.dp))
+        Text(value, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 5.dp))
+    }
+}
+
+@Composable
+private fun ActionTile(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .clickable(onClick = onClick)
+            .background(Color.White.copy(alpha = 0.045f), shape)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.secondary)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

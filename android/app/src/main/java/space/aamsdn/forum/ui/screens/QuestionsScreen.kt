@@ -1,5 +1,6 @@
 package space.aamsdn.forum.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,9 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
@@ -32,10 +31,12 @@ import space.aamsdn.forum.data.remote.ForumApi
 import space.aamsdn.forum.data.remote.apiCall
 import space.aamsdn.forum.data.remote.dto.Question
 import space.aamsdn.forum.ui.AppViewModel
+import space.aamsdn.forum.ui.components.Eyebrow
 import space.aamsdn.forum.ui.components.EmptyState
 import space.aamsdn.forum.ui.components.ErrorState
 import space.aamsdn.forum.ui.components.LoadingState
 import space.aamsdn.forum.ui.components.QuestionRow
+import space.aamsdn.forum.ui.components.SelectChip
 import space.aamsdn.forum.ui.navigation.Routes
 import space.aamsdn.forum.ui.state.UiState
 import javax.inject.Inject
@@ -113,19 +114,20 @@ fun QuestionsScreen(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 18.dp),
     ) {
-        Text("Questions", style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(top = 14.dp))
+        Eyebrow("forum one")
+        Text("Questions", style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(top = 2.dp))
 
         Row(
             Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(top = 12.dp),
+                .padding(top = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Sorts.forEach { (key, label) ->
-                FilterChip(label, filters.sort == key) { viewModel.setSort(key) }
+                SelectChip(label, filters.sort == key) { viewModel.setSort(key) }
             }
         }
         Row(
@@ -136,7 +138,7 @@ fun QuestionsScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Statuses.forEach { (key, label) ->
-                FilterChip(label, filters.status == key) { viewModel.setStatus(key) }
+                SelectChip(label, filters.status == key) { viewModel.setStatus(key) }
             }
         }
 
@@ -152,7 +154,7 @@ fun QuestionsScreen(
                     )
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(top = 14.dp, bottom = 170.dp),
+                        contentPadding = PaddingValues(top = 14.dp, bottom = 190.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(s.value, key = { it.id }) { question ->

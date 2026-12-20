@@ -1,13 +1,10 @@
 package space.aamsdn.forum.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -16,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,7 +56,6 @@ import space.aamsdn.forum.ui.components.categoryLabel
 import space.aamsdn.forum.ui.navigation.Routes
 import space.aamsdn.forum.ui.state.UiState
 import space.aamsdn.forum.ui.theme.ForumFaint
-import space.aamsdn.forum.ui.theme.ForumLine
 import space.aamsdn.forum.ui.theme.ForumMuted
 import javax.inject.Inject
 
@@ -108,7 +105,7 @@ fun ProductScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 170.dp),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 190.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -127,8 +124,11 @@ fun ProductScreen(
                 val product = s.value.product
                 item {
                     Column {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            ProductInitials(product.name)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            ProductInitials(product.name, tileSize = 52)
                             Column(Modifier.weight(1f)) {
                                 Text(product.name, style = MaterialTheme.typography.headlineSmall)
                                 Text(
@@ -140,7 +140,7 @@ fun ProductScreen(
                             StatusChip(product.status)
                         }
                         Row(
-                            Modifier.padding(top = 12.dp),
+                            Modifier.padding(top = 14.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             TagChip(categoryLabel(product.category))
@@ -151,8 +151,11 @@ fun ProductScreen(
 
                 product.links().forEach { link ->
                     item {
-                        ForumCard {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ForumCard(onClick = { uriHandler.openUri(link.second) }) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
                                 Icon(
                                     Icons.Outlined.OpenInNew,
                                     contentDescription = null,
@@ -169,6 +172,12 @@ fun ProductScreen(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
+                                Icon(
+                                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = ForumFaint,
+                                    modifier = Modifier.size(18.dp),
+                                )
                             }
                         }
                     }
@@ -198,19 +207,7 @@ fun ProductScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Box(
-                                        Modifier
-                                            .size(26.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(ForumLine),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Text(
-                                            email.firstOrNull()?.uppercase() ?: "?",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.secondary,
-                                        )
-                                    }
+                                    ProductInitials(email, tileSize = 26)
                                     Text(email, style = MaterialTheme.typography.bodySmall)
                                     RoleBadge("maintainer")
                                 }
@@ -222,7 +219,7 @@ fun ProductScreen(
                 item {
                     Text(
                         "Questions about ${product.name}",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }

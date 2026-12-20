@@ -1,5 +1,6 @@
 package space.aamsdn.forum.ui.screens
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,12 +12,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -40,15 +35,16 @@ import kotlinx.coroutines.launch
 import space.aamsdn.forum.data.remote.ForumApi
 import space.aamsdn.forum.data.remote.apiCall
 import space.aamsdn.forum.data.remote.dto.Product
+import space.aamsdn.forum.ui.components.Eyebrow
 import space.aamsdn.forum.ui.components.EmptyState
 import space.aamsdn.forum.ui.components.ErrorState
+import space.aamsdn.forum.ui.components.IonTextField
 import space.aamsdn.forum.ui.components.LoadingState
 import space.aamsdn.forum.ui.components.ProductRow
+import space.aamsdn.forum.ui.components.SelectChip
 import space.aamsdn.forum.ui.components.categoryLabel
 import space.aamsdn.forum.ui.navigation.Routes
 import space.aamsdn.forum.ui.state.UiState
-import space.aamsdn.forum.ui.theme.ForumFaint
-import space.aamsdn.forum.ui.theme.ForumLine
 import javax.inject.Inject
 
 @OptIn(FlowPreview::class)
@@ -124,22 +120,22 @@ fun ProductsScreen(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 18.dp),
     ) {
-        Text("Catalog", style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(top = 14.dp))
+        Eyebrow("forum one")
+        Text("Catalog", style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(top = 2.dp))
 
-        OutlinedTextField(
+        IonTextField(
             value = query,
             onValueChange = {
                 query = it
                 viewModel.setQuery(it)
             },
-            placeholder = { Text("Search products…", style = MaterialTheme.typography.bodyMedium) },
+            placeholder = "Search products…",
             singleLine = true,
-            shape = RoundedCornerShape(12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp),
+                .padding(top = 14.dp),
         )
 
         Row(
@@ -149,15 +145,15 @@ fun ProductsScreen(
                 .padding(top = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip("All", filters.category == null) { viewModel.setCategory(null) }
+            SelectChip("All", filters.category == null) { viewModel.setCategory(null) }
             categories.forEach { key ->
-                FilterChip(categoryLabel(key), filters.category == key) { viewModel.setCategory(key) }
+                SelectChip(categoryLabel(key), filters.category == key) { viewModel.setCategory(key) }
             }
         }
 
         when (val s = state) {
             is UiState.Loading -> LoadingState(Modifier.padding(top = 20.dp))
-            is UiState.Failed -> ErrorState(s.message) { viewModel.load() }
+            is UiState.Failed -> ErrorState(s.message, Modifier.padding(top = 16.dp)) { viewModel.load() }
             is UiState.Ready -> {
                 if (s.value.isEmpty()) {
                     EmptyState(
@@ -167,7 +163,7 @@ fun ProductsScreen(
                     )
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(top = 14.dp, bottom = 170.dp),
+                        contentPadding = PaddingValues(top = 14.dp, bottom = 190.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(s.value, key = { it.id }) { product ->
@@ -178,24 +174,4 @@ fun ProductsScreen(
             }
         }
     }
-}
-
-@Composable
-fun FilterChip(label: String, active: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(999.dp)
-    val tint = if (active) MaterialTheme.colorScheme.primary else ForumFaint
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelMedium,
-        color = tint,
-        modifier = modifier
-            .clip(shape)
-            .background(
-                if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                else ForumLine.copy(alpha = 0.5f),
-                shape,
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-    )
 }

@@ -1,10 +1,14 @@
 package space.aamsdn.forum.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,13 +23,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.QuestionAnswer
-import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,18 +37,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.navigation.NavType
 import space.aamsdn.forum.ui.AppViewModel
+import space.aamsdn.forum.ui.components.IonBackdrop
+import space.aamsdn.forum.ui.components.pressScale
 import space.aamsdn.forum.ui.screens.AccountScreen
 import space.aamsdn.forum.ui.screens.AskScreen
 import space.aamsdn.forum.ui.screens.ConsoleScreen
@@ -56,11 +62,11 @@ import space.aamsdn.forum.ui.screens.ProductsScreen
 import space.aamsdn.forum.ui.screens.QuestionsScreen
 import space.aamsdn.forum.ui.screens.SignInScreen
 import space.aamsdn.forum.ui.screens.ThreadScreen
-import space.aamsdn.forum.ui.components.IonGradient
+import space.aamsdn.forum.ui.screens.TriageScreen
 import space.aamsdn.forum.ui.theme.ForumFaint
-import space.aamsdn.forum.ui.theme.ForumLine
 import space.aamsdn.forum.ui.theme.IonAccent
 import space.aamsdn.forum.ui.theme.IonAccent2
+import space.aamsdn.forum.ui.theme.IonGradient
 
 object Routes {
     const val HOME = "home"
@@ -98,6 +104,9 @@ fun ForumApp(appViewModel: AppViewModel = hiltViewModel()) {
     val showBars = currentRoute in topLevel.map { it.route }
 
     Box(Modifier.fillMaxSize()) {
+        // The ambient ion-field canvas under everything.
+        IonBackdrop()
+
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
@@ -109,7 +118,7 @@ fun ForumApp(appViewModel: AppViewModel = hiltViewModel()) {
             composable(Routes.ACCOUNT) { AccountScreen(navController, appViewModel) }
             composable(Routes.SIGN_IN) { SignInScreen(navController, appViewModel) }
             composable(Routes.CONSOLE) { ConsoleScreen(navController, appViewModel) }
-            composable(Routes.CONSOLE_QUESTIONS) { space.aamsdn.forum.ui.screens.TriageScreen(navController, appViewModel) }
+            composable(Routes.CONSOLE_QUESTIONS) { TriageScreen(navController, appViewModel) }
             composable(Routes.CONSOLE_PRODUCT_NEW) { ProductEditorScreen(navController, null) }
             composable(
                 route = "product/{slug}",
@@ -141,36 +150,43 @@ fun ForumApp(appViewModel: AppViewModel = hiltViewModel()) {
             }
         }
 
-        // Gradient Ask button, docked above the bottom bar — the Ion signature.
+        // Gradient Ask button, floating above the dock — the Ion signature.
         AnimatedVisibility(
             visible = showBars,
-            enter = slideInVertically { it * 2 },
-            exit = slideOutVertically { it * 2 },
+            enter = slideInVertically { it * 2 } + fadeIn(),
+            exit = slideOutVertically { it * 2 } + fadeOut(),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .offset(y = (-72).dp),
+                .offset(y = (-86).dp),
         ) {
             Box(
                 modifier = Modifier
-                    .shadow(14.dp, CircleShape, spotColor = IonAccent.copy(alpha = 0.55f))
-                    .size(56.dp)
+                    .shadow(20.dp, CircleShape, spotColor = IonAccent.copy(alpha = 0.65f))
+                    .size(58.dp)
+                    .pressScale(0.9f)
                     .clip(CircleShape)
                     .background(IonGradient)
                     .clickable { navController.navigate(Routes.ask(null)) },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Ask a question", tint = MaterialTheme.colorScheme.onPrimary)
+                Icon(
+                    Icons.Filled.Add,
+                    contentDescription = "Ask a question",
+                    tint = Color.White,
+                    modifier = Modifier.size(26.dp),
+                )
             }
         }
 
+        // The floating glass dock.
         AnimatedVisibility(
             visible = showBars,
-            enter = slideInVertically { it },
-            exit = slideOutVertically { it },
+            enter = slideInVertically { it } + fadeIn(),
+            exit = slideOutVertically { it } + fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
-            NavigationBar(bottom = true, tabs = topLevel, currentRoute = currentRoute) { route ->
+            FloatingDock(tabs = topLevel, currentRoute = currentRoute) { route ->
                 navController.navigate(route) {
                     popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                     launchSingleTop = true
@@ -182,23 +198,31 @@ fun ForumApp(appViewModel: AppViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun NavigationBar(
-    bottom: Boolean,
+private fun FloatingDock(
     tabs: List<Tab>,
     currentRoute: String?,
     onSelect: (String) -> Unit,
 ) {
-    Column(
+    Row(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f))
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(ForumLine))
         Row(
             Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .shadow(24.dp, RoundedCornerShape(26.dp), spotColor = Color(0xFF04060E))
+                .clip(RoundedCornerShape(26.dp))
+                .background(Color(0xFF101A31).copy(alpha = 0.88f), RoundedCornerShape(26.dp))
+                .border(
+                    1.dp,
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.04f)),
+                    ),
+                    RoundedCornerShape(26.dp),
+                )
+                .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tabs.forEach { tab ->
@@ -206,10 +230,16 @@ private fun NavigationBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .pressScale(0.92f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            if (active) IonAccent.copy(alpha = 0.18f) else Color.Transparent,
+                            RoundedCornerShape(18.dp),
+                        )
                         .clickable { onSelect(tab.route) }
-                        .padding(vertical = 6.dp),
+                        .padding(vertical = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Icon(
                         imageVector = tab.icon,
@@ -220,7 +250,7 @@ private fun NavigationBar(
                     Text(
                         text = tab.label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (active) MaterialTheme.colorScheme.onSurface else ForumFaint,
+                        color = if (active) Color(0xFFE9F6FF) else ForumFaint,
                     )
                 }
             }
