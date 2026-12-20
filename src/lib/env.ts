@@ -65,16 +65,43 @@ export function redisConfig() {
 
 /* --------------------------------- firebase -------------------------------- */
 
+/**
+ * A whole service-account JSON pasted into one env var. Preferred over the
+ * discrete FIREBASE_PRIVATE_KEY / FIREBASE_CLIENT_EMAIL pieces: one paste,
+ * nothing to mangle. Reads FIREBASE_SERVICE_ACCOUNT or GCS_SERVICE_ACCOUNT.
+ */
+function serviceAccountField(field: string): string | undefined {
+  const raw = first(
+    process.env.FIREBASE_SERVICE_ACCOUNT,
+    process.env.GCS_SERVICE_ACCOUNT,
+  );
+  if (!raw) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && field in parsed) {
+      const value = (parsed as Record<string, unknown>)[field];
+      if (typeof value === "string" && value) return value;
+    }
+  } catch {
+    // Not valid JSON — fall back to the discrete env vars.
+  }
+  return undefined;
+}
+
 export function firebaseAdminConfig() {
   const projectId = first(
     process.env.FIREBASE_PROJECT_ID,
+    serviceAccountField("project_id"),
     process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
   );
-  const clientEmail = first(process.env.FIREBASE_CLIENT_EMAIL);
-  const privateKeyRaw = first(process.env.FIREBASE_PRIVATE_KEY)?.replace(
-    /\\n/g,
-    "\n",
+  const clientEmail = first(
+    process.env.FIREBASE_CLIENT_EMAIL,
+    serviceAccountField("client_email"),
   );
+  const privateKeyRaw = first(
+    process.env.FIREBASE_PRIVATE_KEY,
+    serviceAccountField("private_key"),
+  )?.replace(/\\n/g, "\n");
   return { projectId, clientEmail, privateKeyRaw };
 }
 
@@ -158,13 +185,19 @@ export function storageConfig(): StorageConfig {
     driver: bucket && !forceLocal ? "gcs" : "local",
     localDir: first(process.env.STORAGE_DIR) ?? `${process.cwd()}/storage`,
     bucket,
-    projectId: first(process.env.GCS_PROJECT_ID, process.env.FIREBASE_PROJECT_ID),
+    projectId: first(
+      process.env.GCS_PROJECT_ID,
+      serviceAccountField("project_id"),
+      process.env.FIREBASE_PROJECT_ID,
+    ),
     clientEmail: first(
       process.env.GCS_CLIENT_EMAIL,
+      serviceAccountField("client_email"),
       process.env.FIREBASE_CLIENT_EMAIL,
     ),
     privateKey: first(
       process.env.GCS_PRIVATE_KEY,
+      serviceAccountField("private_key"),
       process.env.FIREBASE_PRIVATE_KEY,
     )?.replace(/\\n/g, "\n"),
     publicUrl: first(process.env.GCS_PUBLIC_URL),

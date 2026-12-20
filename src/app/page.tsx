@@ -2,8 +2,10 @@ import Link from "next/link";
 import {
   ArrowRight,
   Compass,
+  Download,
   MessageSquarePlus,
   MessagesSquare,
+  Smartphone,
   ShieldCheck,
   Sparkles,
   Users,
@@ -144,6 +146,57 @@ export default async function HomePage() {
             </div>
           </Reveal>
         </div>
+      </section>
+
+      {/* android companion */}
+      <section className="mt-6">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-2xl border border-line/80 bg-surface/45 p-5 shadow-[inset_0_1px_0_var(--card-highlight)] backdrop-blur sm:p-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-2/3 opacity-70"
+              style={{
+                background:
+                  "radial-gradient(60% 90% at 85% 50%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 70%)",
+              }}
+            />
+            <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+              <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-accent to-accent-2 text-accent-ink shadow-[0_14px_34px_-14px_var(--glow)]">
+                <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_10%,rgba(255,255,255,0.4),transparent_60%)]" />
+                <Smartphone className="relative size-5" />
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <p className="eyebrow">the android companion</p>
+                <h2 className="mt-1.5 text-[20px] font-semibold tracking-[-0.02em] sm:text-[22px]">
+                  Take the floor with you.
+                </h2>
+                <p className="mt-1.5 max-w-xl text-[12.5px] leading-relaxed text-muted">
+                  Browse the catalog, ask, answer and vote from your phone — same
+                  account, same questions, owner console included. Released and
+                  updated through Raff.
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+                <a
+                  href="https://raff.aamsdn.space/p/forum-one"
+                  className="btn btn-primary h-10 gap-1.5"
+                >
+                  <Download className="size-4" />
+                  Get the Android app
+                </a>
+                <Link
+                  href="/ask?product=forum-one-mobile"
+                  className="btn btn-ghost h-8 gap-1.5 text-[12px] text-muted"
+                >
+                  <MessageSquarePlus className="size-3.5" />
+                  Ask about the app
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </section>
 
       {/* catalog */}

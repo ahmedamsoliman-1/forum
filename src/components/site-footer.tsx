@@ -26,6 +26,12 @@ export function SiteFooter({ appName }: { appName: string }) {
             About
           </Link>
           <a
+            href="https://raff.aamsdn.space/p/forum-one"
+            className="hover:text-ink"
+          >
+            Android app
+          </a>
+          <a
             href="https://github.com/ahmedamsoliman-1"
             target="_blank"
             rel="noreferrer"

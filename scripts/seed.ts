@@ -43,6 +43,19 @@ type SeedProduct = {
 
 const PRODUCTS: SeedProduct[] = [
   {
+    slug: "forum-one-mobile",
+    name: "Forum One Mobile",
+    tagline: "The floor, in your pocket.",
+    description:
+      "The Android companion for this forum: browse every product, ask questions, answer, vote and accept — guests included — with the owner console built in. Released and updated through Raff.",
+    category: "mobile",
+    status: "beta",
+    tags: ["companion", "android", "q&a"],
+    url: "https://forum.aamsdn.space",
+    repo: "https://github.com/ahmedamsoliman-1/forum",
+    raffSlug: "forum-one",
+  },
+  {
     slug: "duewise",
     name: "Duewise",
     tagline: "Personal life admin: deadlines, documents, subscriptions and family vault.",
